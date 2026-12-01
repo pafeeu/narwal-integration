@@ -1,7 +1,11 @@
-"""Robot error codes for the Narwal J4 platform (product key EHf6cRNRGT).
+"""Robot fault / error tables.
 
-Code -> English message, as shown by the official Narwal app for this
-model. Codes arrive as 32-bit integers (hex-formatted in the app).
+* J4 (protobuf, product key ``EHf6cRNRGT``): 32-bit hex ``errorCode`` values
+  with English app strings in ``ERROR_MESSAGES``.
+* Freo S ThingModel (BX3): small integer ``robot_status.fault`` values in
+  ``THING_FAULT_KEYS`` / ``THING_FAULT_MESSAGES``. Extend those two maps
+  together when a new code is identified; keep HA ``translations/*.json``
+  enum states in sync with the keys.
 """
 
 from __future__ import annotations
@@ -244,3 +248,59 @@ def error_message(code: int) -> str:
     if not code:
         return ""
     return ERROR_MESSAGES.get(code, f"Unknown error 0x{code:08X}")
+
+
+# ---------------------------------------------------------------------------
+# ThingModel (Freo S / BX3) fault codes
+#
+# Small integers on ``robot_status.fault``, not the J4 hex codes above.
+# To add a code: one row in THING_FAULT_KEYS, one entry in THING_FAULT_MESSAGES
+# (en required, pl optional), and matching sensor states in strings.json /
+# translations/{en,pl}.json.
+# ---------------------------------------------------------------------------
+
+THING_FAULT_UNKNOWN = "unknown_fault"
+
+# code -> translation / enum key
+THING_FAULT_KEYS: dict[int, str] = {
+    24: "dock_not_found",
+}
+
+# key -> {language: message}. English is required; others fall back to en.
+THING_FAULT_MESSAGES: dict[str, dict[str, str]] = {
+    "dock_not_found": {
+        "en": "Cannot find the dock",
+        "pl": "Nie można znaleźć stacji",
+    },
+    THING_FAULT_UNKNOWN: {
+        "en": "Unknown fault",
+        "pl": "Nieznany błąd",
+    },
+}
+
+def thing_fault_key(code: int | None) -> str:
+    """Enum key for a ThingModel fault code, or ``unknown_fault``."""
+    if not code:
+        return THING_FAULT_UNKNOWN
+    return THING_FAULT_KEYS.get(int(code), THING_FAULT_UNKNOWN)
+
+
+def thing_fault_message(code: int | None, language: str | None = None) -> str:
+    """Human message for a ThingModel fault (no numeric suffix).
+
+    Unknown codes return the generic unknown phrase. Callers that need the
+    raw number keep it in an attribute or append a ``fault`` status phrase.
+    """
+    if not code:
+        return ""
+    key = thing_fault_key(int(code))
+    lang = (language or "en").split("-", 1)[0].lower()
+    messages = THING_FAULT_MESSAGES.get(key) or THING_FAULT_MESSAGES[THING_FAULT_UNKNOWN]
+    return messages.get(lang) or messages["en"]
+
+
+def thing_fault_options() -> list[str]:
+    """All ThingModel fault enum keys, including ``unknown_fault``."""
+    keys = sorted(set(THING_FAULT_KEYS.values()))
+    keys.append(THING_FAULT_UNKNOWN)
+    return keys
