@@ -105,6 +105,9 @@ STATUS_PHRASES: dict[str, dict[str, str]] = {
         "paused_rooms": "Paused: {rooms}",
         "returning": "Returning to dock",
         "fault": "Fault {code}",
+        # Known fault: message first, code in parentheses (standalone unknown
+        # faults keep ``fault`` above with a capital F).
+        "fault_with_message": "{message} (Fault {code})",
         "unknown": "Unknown",
         "status": "Status {code}",
     },
@@ -118,6 +121,8 @@ STATUS_PHRASES: dict[str, dict[str, str]] = {
         "paused_rooms": "Pauza: {rooms}",
         "returning": "Powrót do stacji",
         "fault": "Błąd {code}",
+        # Lowercase ``błąd`` inside the parenthetical, matching app-style copy.
+        "fault_with_message": "{message} (błąd {code})",
         "unknown": "Nieznany",
         "status": "Status {code}",
     },
@@ -689,16 +694,18 @@ def localized_status(state: ThingState, language: str | None = None) -> str:
     task's room names when the map knows them. Returning is a plain phrase:
     the capture clears ``clean_rooms`` on the way home. Known ThingModel
     faults include the translated message and the numeric code, e.g.
-    ``Nie można znaleźć stacji (Błąd 24)``.
+    ``Nie można znaleźć stacji (błąd 24)``.
     """
     lang = (language or "en").split("-", 1)[0].lower()
     phrases = STATUS_PHRASES.get(lang) or STATUS_PHRASES["en"]
     if state.fault:
-        fault_label = phrases["fault"].format(code=state.fault)
         if thing_fault_key(state.fault) == THING_FAULT_UNKNOWN:
             # Keep the number visible; no dedicated message yet.
-            return fault_label
-        return f"{thing_fault_message(state.fault, lang)} ({fault_label})"
+            return phrases["fault"].format(code=state.fault)
+        return phrases["fault_with_message"].format(
+            message=thing_fault_message(state.fault, lang),
+            code=state.fault,
+        )
     code = state.status_code
     rooms = ", ".join(state.task_room_names())
     if code == 4:

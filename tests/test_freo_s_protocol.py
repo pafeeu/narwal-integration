@@ -8,6 +8,11 @@ import json
 from pathlib import Path
 
 from custom_components.narwal.const import entry_protocol
+from custom_components.narwal.narwal_client.error_codes import (
+    thing_fault_key,
+    thing_fault_message,
+    thing_fault_options,
+)
 from custom_components.narwal.narwal_client.thing_protocol import (
     ThingSchedule,
     ThingState,
@@ -37,6 +42,16 @@ def _load(name: str) -> dict:
 def _reply(name: str) -> tuple[str, dict]:
     item = _load(name)["responses"][0]
     return item["topic"], item["payload"]
+
+
+def test_thing_fault_helpers() -> None:
+    assert thing_fault_key(24) == "dock_not_found"
+    assert thing_fault_message(24) == "Cannot find the dock"
+    assert thing_fault_message(24, "pl") == "Nie można znaleźć stacji"
+    assert thing_fault_key(20) == "unknown_fault"
+    assert thing_fault_key(30) == "unknown_fault"
+    assert thing_fault_message(20) == "Unknown fault"
+    assert thing_fault_options() == ["dock_not_found", "unknown_fault"]
 
 
 def test_live_script_does_not_import_homeassistant() -> None:
@@ -165,7 +180,7 @@ def test_status_push_sequence_matches_the_capture() -> None:
     assert localized_status(cleaning, "de") == "Returning to dock"  # unknown -> English
     cleaning.robot_status["fault"] = 24
     assert localized_status(cleaning, "en") == "Cannot find the dock (Fault 24)"
-    assert localized_status(cleaning, "pl") == "Nie można znaleźć stacji (Błąd 24)"
+    assert localized_status(cleaning, "pl") == "Nie można znaleźć stacji (błąd 24)"
     cleaning.robot_status["fault"] = 20
     assert localized_status(cleaning, "en") == "Fault 20"
     assert localized_status(cleaning, "pl") == "Błąd 20"

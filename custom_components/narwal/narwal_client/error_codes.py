@@ -1,7 +1,11 @@
-"""Robot error codes for the Narwal J4 platform (product key EHf6cRNRGT).
+"""Robot fault / error tables.
 
-Code -> English message, as shown by the official Narwal app for this
-model. Codes arrive as 32-bit integers (hex-formatted in the app).
+* J4 (protobuf, product key ``EHf6cRNRGT``): 32-bit hex ``errorCode`` values
+  with English app strings in ``ERROR_MESSAGES``.
+* Freo S ThingModel (BX3): small integer ``robot_status.fault`` values in
+  ``THING_FAULT_KEYS`` / ``THING_FAULT_MESSAGES``. Extend those two maps
+  together when a new code is identified; keep HA ``translations/*.json``
+  enum states in sync with the keys.
 """
 
 from __future__ import annotations
@@ -249,59 +253,54 @@ def error_message(code: int) -> str:
 # ---------------------------------------------------------------------------
 # ThingModel (Freo S / BX3) fault codes
 #
-# Freo S reports small integer ``fault`` values on robot_status, not the J4
-# hex error codes above. Add a row when a new code is identified in the wild.
-# Key is the Home Assistant enum state; message is English (sensor states are
-# localized via translations/*.json).
+# Small integers on ``robot_status.fault``, not the J4 hex codes above.
+# To add a code: one row in THING_FAULT_KEYS, one entry in THING_FAULT_MESSAGES
+# (en required, pl optional), and matching sensor states in strings.json /
+# translations/{en,pl}.json.
 # ---------------------------------------------------------------------------
 
 THING_FAULT_UNKNOWN = "unknown_fault"
 
-# code -> (translation_key, english_message)
-THING_FAULTS: dict[int, tuple[str, str]] = {
-    24: ("dock_not_found", "Cannot find the dock"),
+# code -> translation / enum key
+THING_FAULT_KEYS: dict[int, str] = {
+    24: "dock_not_found",
 }
 
-# Polish phrases for ``localized_status`` (HA language ``pl``). Keys match
-# THING_FAULTS / THING_FAULT_UNKNOWN. Sensor entity states use translations/.
-THING_FAULT_MESSAGES_PL: dict[str, str] = {
-    "dock_not_found": "Nie można znaleźć stacji",
-    THING_FAULT_UNKNOWN: "Nieznany błąd",
+# key -> {language: message}. English is required; others fall back to en.
+THING_FAULT_MESSAGES: dict[str, dict[str, str]] = {
+    "dock_not_found": {
+        "en": "Cannot find the dock",
+        "pl": "Nie można znaleźć stacji",
+    },
+    THING_FAULT_UNKNOWN: {
+        "en": "Unknown fault",
+        "pl": "Nieznany błąd",
+    },
 }
-
 
 def thing_fault_key(code: int | None) -> str:
     """Enum key for a ThingModel fault code, or ``unknown_fault``."""
     if not code:
         return THING_FAULT_UNKNOWN
-    entry = THING_FAULTS.get(int(code))
-    return entry[0] if entry else THING_FAULT_UNKNOWN
+    return THING_FAULT_KEYS.get(int(code), THING_FAULT_UNKNOWN)
 
 
 def thing_fault_message(code: int | None, language: str | None = None) -> str:
-    """Human message for a ThingModel fault.
+    """Human message for a ThingModel fault (no numeric suffix).
 
-    English is the source of truth in ``THING_FAULTS``. Polish uses
-    ``THING_FAULT_MESSAGES_PL``. Unknown codes return the generic unknown
-    phrase (no number); callers that need the raw code use the attribute or
-    append ``STATUS_PHRASES["fault"]``.
+    Unknown codes return the generic unknown phrase. Callers that need the
+    raw number keep it in an attribute or append a ``fault`` status phrase.
     """
     if not code:
         return ""
-    code_i = int(code)
-    key = thing_fault_key(code_i)
+    key = thing_fault_key(int(code))
     lang = (language or "en").split("-", 1)[0].lower()
-    if key != THING_FAULT_UNKNOWN:
-        if lang == "pl":
-            return THING_FAULT_MESSAGES_PL.get(key, THING_FAULTS[code_i][1])
-        return THING_FAULTS[code_i][1]
-    if lang == "pl":
-        return THING_FAULT_MESSAGES_PL[THING_FAULT_UNKNOWN]
-    return "Unknown fault"
+    messages = THING_FAULT_MESSAGES.get(key) or THING_FAULT_MESSAGES[THING_FAULT_UNKNOWN]
+    return messages.get(lang) or messages["en"]
 
 
 def thing_fault_options() -> list[str]:
     """All ThingModel fault enum keys, including ``unknown_fault``."""
-    keys = sorted({entry[0] for entry in THING_FAULTS.values()})
+    keys = sorted(set(THING_FAULT_KEYS.values()))
     keys.append(THING_FAULT_UNKNOWN)
     return keys
