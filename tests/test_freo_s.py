@@ -449,14 +449,25 @@ async def test_one_time_schedule_reuses_a_disabled_entry(hass: HomeAssistant, fr
     assert any(str(line).startswith("8 ") for line in lines)
 
 
-async def test_unknown_fault_keeps_the_raw_code(hass: HomeAssistant, freo) -> None:
+async def test_dock_not_found_fault(hass: HomeAssistant, freo) -> None:
     client = freo.coordinator.client
-    client.state.robot_status["fault"] = 7
+    client.state.robot_status["fault"] = 24
     freo.coordinator.async_set_updated_data(client.state)
     await hass.async_block_till_done()
     error = hass.states.get(_entity(hass, "sensor", "error"))
-    assert error.state == "unknown_fault"
-    assert error.attributes["code"] == 7
+    assert error.state == "dock_not_found"
+    assert error.attributes["code"] == 24
+
+
+async def test_unknown_fault_keeps_the_raw_code(hass: HomeAssistant, freo) -> None:
+    client = freo.coordinator.client
+    for code in (7, 20, 30):
+        client.state.robot_status["fault"] = code
+        freo.coordinator.async_set_updated_data(client.state)
+        await hass.async_block_till_done()
+        error = hass.states.get(_entity(hass, "sensor", "error"))
+        assert error.state == "unknown_fault"
+        assert error.attributes["code"] == code
 
 
 async def test_every_registered_service_has_a_services_yaml_entry(
@@ -470,8 +481,9 @@ async def test_every_registered_service_has_a_services_yaml_entry(
     assert registered == {"set_schedules", "schedule_clean_once", "delete_schedule"}
     assert registered <= set(descriptions["narwal"])
     once = descriptions["narwal"]["schedule_clean_once"]["fields"]
-    assert once["date"]["selector"]["date"] == {}
-    assert once["time"]["selector"]["time"] == {}
+    # Empty date/time selectors are {} on older HA and None on newer builds.
+    assert once["date"]["selector"]["date"] in ({}, None)
+    assert once["time"]["selector"]["time"] in ({}, None)
     assert once["rooms"]["selector"]["text"]["multiple"] is True
     assert once["areas"]["selector"]["area"]["multiple"] is True
     assert once["mode"]["selector"]["select"]["options"] == ["Vacuum Only", "Vacuum & Mop"]

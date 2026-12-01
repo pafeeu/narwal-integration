@@ -25,6 +25,7 @@ from datetime import datetime, timezone, tzinfo
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from .error_codes import THING_FAULT_UNKNOWN, thing_fault_key, thing_fault_message
 from .models import (
     ACTIVITY_CLEANING,
     ACTIVITY_DOCKED,
@@ -686,12 +687,18 @@ def localized_status(state: ThingState, language: str | None = None) -> str:
     ``language`` is Home Assistant's ``hass.config.language`` (e.g. ``pl``).
     Unknown languages fall back to English. Cleaning and paused include the
     task's room names when the map knows them. Returning is a plain phrase:
-    the capture clears ``clean_rooms`` on the way home.
+    the capture clears ``clean_rooms`` on the way home. Known ThingModel
+    faults include the translated message and the numeric code, e.g.
+    ``Nie można znaleźć stacji (Błąd 24)``.
     """
     lang = (language or "en").split("-", 1)[0].lower()
     phrases = STATUS_PHRASES.get(lang) or STATUS_PHRASES["en"]
     if state.fault:
-        return phrases["fault"].format(code=state.fault)
+        fault_label = phrases["fault"].format(code=state.fault)
+        if thing_fault_key(state.fault) == THING_FAULT_UNKNOWN:
+            # Keep the number visible; no dedicated message yet.
+            return fault_label
+        return f"{thing_fault_message(state.fault, lang)} ({fault_label})"
     code = state.status_code
     rooms = ", ".join(state.task_room_names())
     if code == 4:

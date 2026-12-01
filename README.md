@@ -42,7 +42,7 @@ What you get:
 
 - Vacuum: start, pause, resume, stop, return to dock, suction (Quiet / Normal / Strong / Max)
 - Room cleaning: Home Assistant 2026.3+ `vacuum.clean_area` (rooms are segments), and `vacuum.send_command` → `clean_rooms`
-- Sensors: battery, status, error, docked, charging, cleaning time, cleaned area, progress, current room, schedules
+- Sensors: battery, status, error (ThingModel fault codes; e.g. 24 = dock not found), docked, charging, cleaning time, cleaned area, progress, current room, schedules
 - Water level and clean mode (Vacuum & Mop, or Vacuum Only). Both are sent with the next clean
 - Schedules: read on the Schedules sensor; write with `narwal.set_schedules` (always the whole list)
 

@@ -244,3 +244,64 @@ def error_message(code: int) -> str:
     if not code:
         return ""
     return ERROR_MESSAGES.get(code, f"Unknown error 0x{code:08X}")
+
+
+# ---------------------------------------------------------------------------
+# ThingModel (Freo S / BX3) fault codes
+#
+# Freo S reports small integer ``fault`` values on robot_status, not the J4
+# hex error codes above. Add a row when a new code is identified in the wild.
+# Key is the Home Assistant enum state; message is English (sensor states are
+# localized via translations/*.json).
+# ---------------------------------------------------------------------------
+
+THING_FAULT_UNKNOWN = "unknown_fault"
+
+# code -> (translation_key, english_message)
+THING_FAULTS: dict[int, tuple[str, str]] = {
+    24: ("dock_not_found", "Cannot find the dock"),
+}
+
+# Polish phrases for ``localized_status`` (HA language ``pl``). Keys match
+# THING_FAULTS / THING_FAULT_UNKNOWN. Sensor entity states use translations/.
+THING_FAULT_MESSAGES_PL: dict[str, str] = {
+    "dock_not_found": "Nie można znaleźć stacji",
+    THING_FAULT_UNKNOWN: "Nieznany błąd",
+}
+
+
+def thing_fault_key(code: int | None) -> str:
+    """Enum key for a ThingModel fault code, or ``unknown_fault``."""
+    if not code:
+        return THING_FAULT_UNKNOWN
+    entry = THING_FAULTS.get(int(code))
+    return entry[0] if entry else THING_FAULT_UNKNOWN
+
+
+def thing_fault_message(code: int | None, language: str | None = None) -> str:
+    """Human message for a ThingModel fault.
+
+    English is the source of truth in ``THING_FAULTS``. Polish uses
+    ``THING_FAULT_MESSAGES_PL``. Unknown codes return the generic unknown
+    phrase (no number); callers that need the raw code use the attribute or
+    append ``STATUS_PHRASES["fault"]``.
+    """
+    if not code:
+        return ""
+    code_i = int(code)
+    key = thing_fault_key(code_i)
+    lang = (language or "en").split("-", 1)[0].lower()
+    if key != THING_FAULT_UNKNOWN:
+        if lang == "pl":
+            return THING_FAULT_MESSAGES_PL.get(key, THING_FAULTS[code_i][1])
+        return THING_FAULTS[code_i][1]
+    if lang == "pl":
+        return THING_FAULT_MESSAGES_PL[THING_FAULT_UNKNOWN]
+    return "Unknown fault"
+
+
+def thing_fault_options() -> list[str]:
+    """All ThingModel fault enum keys, including ``unknown_fault``."""
+    keys = sorted({entry[0] for entry in THING_FAULTS.values()})
+    keys.append(THING_FAULT_UNKNOWN)
+    return keys

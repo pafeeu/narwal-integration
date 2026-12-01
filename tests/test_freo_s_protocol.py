@@ -163,6 +163,12 @@ def test_status_push_sequence_matches_the_capture() -> None:
     cleaning.clean["clean_rooms"] = []
     assert localized_status(cleaning, "pl") == "Powrót do stacji"
     assert localized_status(cleaning, "de") == "Returning to dock"  # unknown -> English
+    cleaning.robot_status["fault"] = 24
+    assert localized_status(cleaning, "en") == "Cannot find the dock (Fault 24)"
+    assert localized_status(cleaning, "pl") == "Nie można znaleźć stacji (Błąd 24)"
+    cleaning.robot_status["fault"] = 20
+    assert localized_status(cleaning, "en") == "Fault 20"
+    assert localized_status(cleaning, "pl") == "Błąd 20"
 
 
 def test_mid_clean_suction_set_matches_capture() -> None:

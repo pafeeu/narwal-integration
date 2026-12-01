@@ -121,6 +121,7 @@
         "name": "Error",
         "state": {
           "no_error": "No error",
+          "dock_not_found": "Cannot find the dock",
           "unknown_fault": "Unknown fault"
         }
       },

@@ -21,7 +21,7 @@ from .const import PROTOCOL_THING
 from .coordinator import NarwalCoordinator
 from .entity import Bx3Entity, NarwalEntity
 from .narwal_client import NarwalState
-from .narwal_client.error_codes import error_message
+from .narwal_client.error_codes import error_message, thing_fault_key, thing_fault_options
 from .narwal_client.proto import enum_labels
 from .narwal_client.thing_protocol import localized_status
 from .thing_coordinator import ThingCoordinator
@@ -273,7 +273,7 @@ class Bx3StatusSensor(Bx3Sensor):
 
 
 class Bx3ErrorSensor(Bx3Sensor):
-    """Fault text comes from translations of ``no_error`` and ``unknown_fault``."""
+    """ThingModel fault as an enum; raw number stays in the ``code`` attribute."""
 
     def __init__(self, coordinator: ThingCoordinator) -> None:
         super().__init__(
@@ -281,13 +281,13 @@ class Bx3ErrorSensor(Bx3Sensor):
             device_class=SensorDeviceClass.ENUM,
             icon="mdi:alert-circle-outline",
         )
-        self._attr_options = ["no_error", "unknown_fault"]
+        self._attr_options = ["no_error", *thing_fault_options()]
 
     @property
     def native_value(self) -> str:
         if not self.state_data.fault:
             return "no_error"
-        return "unknown_fault"
+        return thing_fault_key(self.state_data.fault)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

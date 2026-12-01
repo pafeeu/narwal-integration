@@ -78,6 +78,7 @@
         "name": "Błąd",
         "state": {
           "no_error": "Brak błędu",
+          "dock_not_found": "Nie można znaleźć stacji",
           "unknown_fault": "Nieznany błąd"
         }
       },
