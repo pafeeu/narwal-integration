@@ -19,7 +19,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import NarwalConfigEntry
 from .const import PROTOCOL_THING
 from .coordinator import NarwalCoordinator
-from .entity import Bx3Entity, NarwalEntity
+from .entity import ThingEntity, NarwalEntity
 from .narwal_client import NarwalState
 from .narwal_client.error_codes import error_message, thing_fault_key, thing_fault_options
 from .narwal_client.proto import enum_labels
@@ -182,14 +182,14 @@ async def async_setup_entry(
     if entry.runtime_data.protocol == PROTOCOL_THING:
         coordinator = entry.runtime_data
         async_add_entities([
-            Bx3BatterySensor(coordinator),
-            Bx3StatusSensor(coordinator),
-            Bx3ErrorSensor(coordinator),
-            Bx3DurationSensor(coordinator),
-            Bx3AreaSensor(coordinator),
-            Bx3ProgressSensor(coordinator),
-            Bx3CurrentRoomSensor(coordinator),
-            Bx3SchedulesSensor(coordinator),
+            ThingBatterySensor(coordinator),
+            ThingStatusSensor(coordinator),
+            ThingErrorSensor(coordinator),
+            ThingDurationSensor(coordinator),
+            ThingAreaSensor(coordinator),
+            ThingProgressSensor(coordinator),
+            ThingCurrentRoomSensor(coordinator),
+            ThingSchedulesSensor(coordinator),
         ])
         return
     coordinator = entry.runtime_data
@@ -214,7 +214,7 @@ class NarwalSensor(NarwalEntity, SensorEntity):
         fn = self.entity_description.attrs_fn
         return fn(self.state_data) if fn else None
 
-class Bx3Sensor(Bx3Entity, SensorEntity):
+class ThingSensor(ThingEntity, SensorEntity):
     """One reported ThingModel value."""
 
     def __init__(
@@ -237,7 +237,7 @@ class Bx3Sensor(Bx3Entity, SensorEntity):
         self._attr_icon = icon
 
 
-class Bx3BatterySensor(Bx3Sensor):
+class ThingBatterySensor(ThingSensor):
     def __init__(self, coordinator: ThingCoordinator) -> None:
         super().__init__(
             coordinator, "battery",
@@ -251,7 +251,7 @@ class Bx3BatterySensor(Bx3Sensor):
         return self.state_data.battery
 
 
-class Bx3StatusSensor(Bx3Sensor):
+class ThingStatusSensor(ThingSensor):
     """Localized Freo S status (same phrasing as the vacuum more-info header)."""
 
     def __init__(self, coordinator: ThingCoordinator) -> None:
@@ -272,7 +272,7 @@ class Bx3StatusSensor(Bx3Sensor):
         }
 
 
-class Bx3ErrorSensor(Bx3Sensor):
+class ThingErrorSensor(ThingSensor):
     """ThingModel fault as an enum; raw number stays in the ``code`` attribute."""
 
     def __init__(self, coordinator: ThingCoordinator) -> None:
@@ -294,7 +294,7 @@ class Bx3ErrorSensor(Bx3Sensor):
         return {"code": self.state_data.fault or 0}
 
 
-class Bx3DurationSensor(Bx3Sensor):
+class ThingDurationSensor(ThingSensor):
     def __init__(self, coordinator: ThingCoordinator) -> None:
         super().__init__(
             coordinator, "elapsed_time",
@@ -308,7 +308,7 @@ class Bx3DurationSensor(Bx3Sensor):
         return self.state_data.cleaning_time
 
 
-class Bx3AreaSensor(Bx3Sensor):
+class ThingAreaSensor(ThingSensor):
     def __init__(self, coordinator: ThingCoordinator) -> None:
         super().__init__(
             coordinator, "cleaned_area",
@@ -321,7 +321,7 @@ class Bx3AreaSensor(Bx3Sensor):
         return self.state_data.cleaning_area
 
 
-class Bx3ProgressSensor(Bx3Sensor):
+class ThingProgressSensor(ThingSensor):
     def __init__(self, coordinator: ThingCoordinator) -> None:
         super().__init__(
             coordinator, "progress",
@@ -334,7 +334,7 @@ class Bx3ProgressSensor(Bx3Sensor):
         return self.state_data.progress
 
 
-class Bx3CurrentRoomSensor(Bx3Sensor):
+class ThingCurrentRoomSensor(ThingSensor):
     def __init__(self, coordinator: ThingCoordinator) -> None:
         super().__init__(coordinator, "current_room", icon="mdi:floor-plan")
 
@@ -347,7 +347,7 @@ class Bx3CurrentRoomSensor(Bx3Sensor):
         return {"room_ids": self.state_data.clean_room_ids}
 
 
-class Bx3SchedulesSensor(Bx3Sensor):
+class ThingSchedulesSensor(ThingSensor):
     def __init__(self, coordinator: ThingCoordinator) -> None:
         super().__init__(coordinator, "schedules", icon="mdi:calendar-clock")
 

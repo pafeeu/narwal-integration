@@ -14,7 +14,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from . import NarwalConfigEntry
 from .const import CLEAN_MODE_LIST, CLEAN_MODE_MAP, CLEAN_MODE_REVERSE, MOP_HUMIDITY_MAP, PROTOCOL_THING
 from .coordinator import NarwalCoordinator
-from .entity import Bx3Entity, NarwalEntity
+from .entity import ThingEntity, NarwalEntity
 from .narwal_client.models import ACTIVITY_CLEANING, ACTIVITY_PAUSED
 from .narwal_client.thing_protocol import SWEEP_BY_TYPE, SWEEP_TYPES, WATER_BY_LEVEL, WATER_LEVELS
 from .thing_coordinator import ThingCoordinator
@@ -72,7 +72,7 @@ async def async_setup_entry(
 ) -> None:
     if entry.runtime_data.protocol == PROTOCOL_THING:
         coordinator = entry.runtime_data
-        async_add_entities([Bx3CleanModeSelect(coordinator), Bx3WaterSelect(coordinator)])
+        async_add_entities([ThingCleanModeSelect(coordinator), ThingWaterSelect(coordinator)])
         return
     coordinator = entry.runtime_data
     entities: list[SelectEntity] = [
@@ -157,7 +157,7 @@ class NarwalConfigSelect(NarwalEntity, SelectEntity):
         await self._run(self.coordinator.client.set_config(**{d.config_key: d.values[option]}))
         self.async_write_ha_state()
 
-class Bx3WaterSelect(Bx3Entity, SelectEntity):
+class ThingWaterSelect(ThingEntity, SelectEntity):
     """Water level: device value during a task, next-clean preference when idle.
 
     Mid-clean writes use the same ``clean.water_level`` property ``set`` as
@@ -189,7 +189,7 @@ class Bx3WaterSelect(Bx3Entity, SelectEntity):
         self.async_write_ha_state()
 
 
-class Bx3CleanModeSelect(Bx3Entity, SelectEntity):
+class ThingCleanModeSelect(ThingEntity, SelectEntity):
     """Clean mode sent with the next ``start_sweep``."""
 
     _attr_translation_key = "clean_mode"

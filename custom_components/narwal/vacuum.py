@@ -24,14 +24,13 @@ from .const import (
     PROTOCOL_THING,
 )
 from .coordinator import NarwalCoordinator
-from .entity import Bx3Entity, NarwalEntity
+from .entity import ThingEntity, NarwalEntity
 from .thing_coordinator import ThingCoordinator
 from .narwal_client import CleanMode, FanLevel, MopHumidity
 from .narwal_client.thing_protocol import (
     SUCTION_BY_LEVEL,
     SUCTION_LEVELS,
     SWEEP_TYPES,
-    WATER_BY_LEVEL,
     WATER_LEVELS,
     localized_status,
 )
@@ -87,7 +86,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     if entry.runtime_data.protocol == PROTOCOL_THING:
-        async_add_entities([Bx3Vacuum(entry.runtime_data)])
+        async_add_entities([ThingVacuum(entry.runtime_data)])
         return
     async_add_entities([NarwalVacuum(entry.runtime_data)])
 
@@ -269,7 +268,7 @@ class NarwalVacuum(NarwalEntity, StateVacuumEntity):
             raise ServiceValidationError(
                 f"Unknown command {command!r}; supported: clean_rooms, {', '.join(_SIMPLE_COMMANDS)}"
             )
-class Bx3Vacuum(Bx3Entity, StateVacuumEntity):
+class ThingVacuum(ThingEntity, StateVacuumEntity):
     """Freo S vacuum: start, pause, stop, dock, suction, and room cleaning."""
 
     _attr_translation_key = "narwal"

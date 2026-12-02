@@ -16,8 +16,9 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import NarwalConfigEntry
 from .const import PROTOCOL_THING
 from .coordinator import NarwalCoordinator
-from .entity import Bx3Entity, NarwalEntity
+from .entity import ThingEntity, NarwalEntity
 from .narwal_client import NarwalState
+from .thing_coordinator import ThingCoordinator
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -62,9 +63,9 @@ async def async_setup_entry(
     if entry.runtime_data.protocol == PROTOCOL_THING:
         coordinator = entry.runtime_data
         async_add_entities([
-            Bx3DockedSensor(coordinator),
-            Bx3ChargingSensor(coordinator),
-            Bx3ProblemSensor(coordinator),
+            ThingDockedSensor(coordinator),
+            ThingChargingSensor(coordinator),
+            ThingProblemSensor(coordinator),
         ])
         return
     coordinator = entry.runtime_data
@@ -82,7 +83,7 @@ class NarwalBinarySensor(NarwalEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         return self.entity_description.is_on_fn(self.state_data)
 
-class Bx3BinarySensor(Bx3Entity, BinarySensorEntity):
+class ThingBinarySensor(ThingEntity, BinarySensorEntity):
     def __init__(self, coordinator: ThingCoordinator, key: str, device_class: BinarySensorDeviceClass | None, icon: str | None) -> None:
         super().__init__(coordinator, key)
         self._attr_translation_key = key
@@ -90,7 +91,7 @@ class Bx3BinarySensor(Bx3Entity, BinarySensorEntity):
         self._attr_icon = icon
 
 
-class Bx3DockedSensor(Bx3BinarySensor):
+class ThingDockedSensor(ThingBinarySensor):
     def __init__(self, coordinator: ThingCoordinator) -> None:
         super().__init__(coordinator, "docked", None, "mdi:home-import-outline")
 
@@ -99,7 +100,7 @@ class Bx3DockedSensor(Bx3BinarySensor):
         return self.state_data.in_station
 
 
-class Bx3ChargingSensor(Bx3BinarySensor):
+class ThingChargingSensor(ThingBinarySensor):
     def __init__(self, coordinator: ThingCoordinator) -> None:
         super().__init__(coordinator, "charging", BinarySensorDeviceClass.BATTERY_CHARGING, None)
 
@@ -108,7 +109,7 @@ class Bx3ChargingSensor(Bx3BinarySensor):
         return self.state_data.is_charging
 
 
-class Bx3ProblemSensor(Bx3BinarySensor):
+class ThingProblemSensor(ThingBinarySensor):
     def __init__(self, coordinator: ThingCoordinator) -> None:
         super().__init__(coordinator, "problem", BinarySensorDeviceClass.PROBLEM, None)
 

@@ -57,7 +57,7 @@ class NarwalEntity(CoordinatorEntity[NarwalCoordinator]):
             raise HomeAssistantError(f"Not connected to Narwal cloud: {err}") from err
 
 
-class Bx3Entity(CoordinatorEntity[ThingCoordinator]):
+class ThingEntity(CoordinatorEntity[ThingCoordinator]):
     """Shared device info and command errors for a Freo S (ThingModel) entity."""
 
     _attr_has_entity_name = True

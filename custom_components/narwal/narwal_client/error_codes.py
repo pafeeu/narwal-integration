@@ -255,7 +255,7 @@ def error_message(code: int) -> str:
 #
 # Small integers on ``robot_status.fault``, not the J4 hex codes above.
 # To add a code: one row in THING_FAULT_KEYS, one entry in THING_FAULT_MESSAGES
-# (en required, pl optional), and matching sensor states in strings.json /
+# (en and pl required), and matching sensor states in strings.json /
 # translations/{en,pl}.json.
 # ---------------------------------------------------------------------------
 
@@ -267,7 +267,7 @@ THING_FAULT_KEYS: dict[int, str] = {
     24: "dock_not_found",
 }
 
-# key -> {language: message}. English is required; others fall back to en.
+# key -> {language: message}. English and Polish are required; others fall back to en.
 THING_FAULT_MESSAGES: dict[str, dict[str, str]] = {
     "robot_trapped": {
         "en": "Robot is trapped. Please move it to an open area and restart",
@@ -282,6 +282,7 @@ THING_FAULT_MESSAGES: dict[str, dict[str, str]] = {
         "pl": "Nieznany błąd",
     },
 }
+
 
 def thing_fault_key(code: int | None) -> str:
     """Enum key for a ThingModel fault code, or ``unknown_fault``."""

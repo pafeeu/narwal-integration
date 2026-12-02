@@ -21,10 +21,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.narwal.const import DOMAIN
 from custom_components.narwal.narwal_client.thing_client import ThingClient
 from custom_components.narwal.narwal_client.thing_protocol import (
-    delete_schedule_id,
     once_timestamp,
     parse_timing_value,
-    upsert_one_time,
 )
 
 from .conftest import FakeThing
