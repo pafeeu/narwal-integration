@@ -45,13 +45,20 @@ def _reply(name: str) -> tuple[str, dict]:
 
 
 def test_thing_fault_helpers() -> None:
+    assert thing_fault_key(16) == "robot_trapped"
+    assert thing_fault_message(16) == (
+        "Robot is trapped. Please move it to an open area and restart"
+    )
+    assert thing_fault_message(16, "pl") == (
+        "Robot jest uwięziony. Proszę przenieść go do otwartego miejsca i uruchomić ponownie"
+    )
     assert thing_fault_key(24) == "dock_not_found"
     assert thing_fault_message(24) == "Cannot find the dock"
     assert thing_fault_message(24, "pl") == "Nie można znaleźć stacji"
     assert thing_fault_key(20) == "unknown_fault"
     assert thing_fault_key(30) == "unknown_fault"
     assert thing_fault_message(20) == "Unknown fault"
-    assert thing_fault_options() == ["dock_not_found", "unknown_fault"]
+    assert thing_fault_options() == ["dock_not_found", "robot_trapped", "unknown_fault"]
 
 
 def test_live_script_does_not_import_homeassistant() -> None:
@@ -178,12 +185,22 @@ def test_status_push_sequence_matches_the_capture() -> None:
     cleaning.clean["clean_rooms"] = []
     assert localized_status(cleaning, "pl") == "Powrót do stacji"
     assert localized_status(cleaning, "de") == "Returning to dock"  # unknown -> English
+    cleaning.robot_status["fault"] = 16
+    assert localized_status(cleaning, "en") == (
+        "Robot is trapped. Please move it to an open area and restart (Fault 16)"
+    )
+    assert localized_status(cleaning, "pl") == (
+        "Robot jest uwięziony. Proszę przenieść go do otwartego miejsca i uruchomić ponownie (błąd 16)"
+    )
     cleaning.robot_status["fault"] = 24
     assert localized_status(cleaning, "en") == "Cannot find the dock (Fault 24)"
     assert localized_status(cleaning, "pl") == "Nie można znaleźć stacji (błąd 24)"
     cleaning.robot_status["fault"] = 20
     assert localized_status(cleaning, "en") == "Fault 20"
     assert localized_status(cleaning, "pl") == "Błąd 20"
+    cleaning.robot_status["fault"] = 30
+    assert localized_status(cleaning, "en") == "Fault 30"
+    assert localized_status(cleaning, "pl") == "Błąd 30"
 
 
 def test_mid_clean_suction_set_matches_capture() -> None:
