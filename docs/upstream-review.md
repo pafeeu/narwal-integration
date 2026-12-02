@@ -1,10 +1,28 @@
 # Przegląd gotowości do kontrybucji upstream
 
-**Data:** 2026-12-02  
-**Fork:** [pafeeu/narwal-integration](https://github.com/pafeeu/narwal-integration) (`main`, v0.10.12)  
+**Data:** 2026-12-02 (aktualizacja poprawek: 2026-12-02)  
+**Fork:** [pafeeu/narwal-integration](https://github.com/pafeeu/narwal-integration) (`main`, v**0.10.13** po scrubie)  
 **Upstream:** [nadavbau/narwal-integration](https://github.com/nadavbau/narwal-integration) (`main`, v0.10.2 @ `01fda86`)  
-**Zakres diffu:** `upstream/main...origin/main` — **2 commity**, **+5732 / −56**, **46 plików**  
+**Zakres diffu (przed scrubem):** `upstream/main...origin/main` — **2 commity**, **+5732 / −56**, **46 plików**  
 **Werdykt:** **gotowe po zmianach** (nie wrzucać monolitowego PR „jak stoi”)
+
+### Numeracja wersji forka vs upstream
+
+Fork trzyma własną serię patchy (`0.10.11` → `0.10.12` → **`0.10.13`**). Przy PR do
+`nadavbau/narwal-integration` **nie** przenosić numeru forka: ustawić kolejny patch względem
+aktualnego `main` upstreamu (dziś **0.10.2 → 0.10.3**, albo inną wartość uzgodnioną z
+maintainerem / względem otwartych PR).
+
+### Status scrubu (zastosowane na forkach)
+
+| Problem z przeglądu | Status |
+|---------------------|--------|
+| `cloud.py` podwójne `field` | naprawione |
+| Brak importu `ConfigEntry` / `ThingCoordinator` | naprawione |
+| Nazwy `Bx3*` → `Thing*` | naprawione |
+| Martwe importy (`WATER_BY_LEVEL`, testy) | naprawione |
+| Thing fault EN+PL spójne (`16`, `24`, `unknown_fault` + `no_error` w translations) | zweryfikowane |
+| Wersja forka | **0.10.13** |
 
 ---
 

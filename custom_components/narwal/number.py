@@ -10,7 +10,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import NarwalConfigEntry
 from .const import PROTOCOL_THING
 from .coordinator import NarwalCoordinator
-from .entity import Bx3Entity, NarwalEntity
+from .entity import ThingEntity, NarwalEntity
 from .thing_coordinator import ThingCoordinator
 
 
@@ -20,7 +20,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     if entry.runtime_data.protocol == PROTOCOL_THING:
-        async_add_entities([Bx3CleanPasses(entry.runtime_data)])
+        async_add_entities([ThingCleanPasses(entry.runtime_data)])
         return
     coordinator = entry.runtime_data
     async_add_entities([NarwalVolume(coordinator), NarwalCleanPasses(coordinator)])
@@ -86,7 +86,7 @@ class NarwalCleanPasses(NarwalEntity, RestoreNumber):
         self.coordinator.clean_passes = int(value)
         self.async_write_ha_state()
 
-class Bx3CleanPasses(Bx3Entity, NumberEntity):
+class ThingCleanPasses(ThingEntity, NumberEntity):
     """How many passes ``start_sweep`` asks for. 1 or 2, from the options flow.
 
     The Freo S capture reports ``suction_level`` and ``water_level`` on the

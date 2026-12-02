@@ -6,7 +6,7 @@ import json
 import logging
 import ssl
 import time
-from dataclasses import dataclass, field, field
+from dataclasses import dataclass, field
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
