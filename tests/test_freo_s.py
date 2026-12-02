@@ -449,6 +449,16 @@ async def test_one_time_schedule_reuses_a_disabled_entry(hass: HomeAssistant, fr
     assert any(str(line).startswith("8 ") for line in lines)
 
 
+async def test_robot_trapped_fault(hass: HomeAssistant, freo) -> None:
+    client = freo.coordinator.client
+    client.state.robot_status["fault"] = 16
+    freo.coordinator.async_set_updated_data(client.state)
+    await hass.async_block_till_done()
+    error = hass.states.get(_entity(hass, "sensor", "error"))
+    assert error.state == "robot_trapped"
+    assert error.attributes["code"] == 16
+
+
 async def test_dock_not_found_fault(hass: HomeAssistant, freo) -> None:
     client = freo.coordinator.client
     client.state.robot_status["fault"] = 24

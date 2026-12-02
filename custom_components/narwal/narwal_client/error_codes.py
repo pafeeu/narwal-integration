@@ -263,11 +263,16 @@ THING_FAULT_UNKNOWN = "unknown_fault"
 
 # code -> translation / enum key
 THING_FAULT_KEYS: dict[int, str] = {
+    16: "robot_trapped",
     24: "dock_not_found",
 }
 
 # key -> {language: message}. English is required; others fall back to en.
 THING_FAULT_MESSAGES: dict[str, dict[str, str]] = {
+    "robot_trapped": {
+        "en": "Robot is trapped. Please move it to an open area and restart",
+        "pl": "Robot jest uwięziony. Proszę przenieść go do otwartego miejsca i uruchomić ponownie",
+    },
     "dock_not_found": {
         "en": "Cannot find the dock",
         "pl": "Nie można znaleźć stacji",
