@@ -467,6 +467,16 @@ async def test_dock_not_found_fault(hass: HomeAssistant, freo) -> None:
     assert error.attributes["code"] == 24
 
 
+async def test_side_brush_error_fault(hass: HomeAssistant, freo) -> None:
+    client = freo.coordinator.client
+    client.state.robot_status["fault"] = 32
+    freo.coordinator.async_set_updated_data(client.state)
+    await hass.async_block_till_done()
+    error = hass.states.get(_entity(hass, "sensor", "error"))
+    assert error.state == "side_brush_error"
+    assert error.attributes["code"] == 32
+
+
 async def test_unknown_fault_keeps_the_raw_code(hass: HomeAssistant, freo) -> None:
     client = freo.coordinator.client
     for code in (7, 20, 30):
