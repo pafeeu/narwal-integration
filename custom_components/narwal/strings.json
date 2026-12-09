@@ -123,6 +123,7 @@
           "no_error": "No error",
           "robot_trapped": "Robot is trapped. Please move it to an open area and restart",
           "dock_not_found": "Cannot find the dock",
+          "side_brush_error": "Check whether the side brushes are tangled or blocked",
           "unknown_fault": "Unknown fault"
         }
       },

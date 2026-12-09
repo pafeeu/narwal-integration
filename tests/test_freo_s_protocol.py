@@ -55,10 +55,22 @@ def test_thing_fault_helpers() -> None:
     assert thing_fault_key(24) == "dock_not_found"
     assert thing_fault_message(24) == "Cannot find the dock"
     assert thing_fault_message(24, "pl") == "Nie można znaleźć stacji"
+    assert thing_fault_key(32) == "side_brush_error"
+    assert thing_fault_message(32) == (
+        "Check whether the side brushes are tangled or blocked"
+    )
+    assert thing_fault_message(32, "pl") == (
+        "Sprawdź, czy szczotki boczne nie są zaplątane lub zablokowane"
+    )
     assert thing_fault_key(20) == "unknown_fault"
     assert thing_fault_key(30) == "unknown_fault"
     assert thing_fault_message(20) == "Unknown fault"
-    assert thing_fault_options() == ["dock_not_found", "robot_trapped", "unknown_fault"]
+    assert thing_fault_options() == [
+        "dock_not_found",
+        "robot_trapped",
+        "side_brush_error",
+        "unknown_fault",
+    ]
 
 
 def test_live_script_does_not_import_homeassistant() -> None:

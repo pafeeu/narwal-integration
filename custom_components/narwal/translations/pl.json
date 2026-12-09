@@ -80,6 +80,7 @@
           "no_error": "Brak błędu",
           "robot_trapped": "Robot jest uwięziony. Proszę przenieść go do otwartego miejsca i uruchomić ponownie",
           "dock_not_found": "Nie można znaleźć stacji",
+          "side_brush_error": "Sprawdź, czy szczotki boczne nie są zaplątane lub zablokowane",
           "unknown_fault": "Nieznany błąd"
         }
       },

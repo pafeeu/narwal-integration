@@ -265,6 +265,7 @@ THING_FAULT_UNKNOWN = "unknown_fault"
 THING_FAULT_KEYS: dict[int, str] = {
     16: "robot_trapped",
     24: "dock_not_found",
+    32: "side_brush_error",
 }
 
 # key -> {language: message}. English and Polish are required; others fall back to en.
@@ -276,6 +277,10 @@ THING_FAULT_MESSAGES: dict[str, dict[str, str]] = {
     "dock_not_found": {
         "en": "Cannot find the dock",
         "pl": "Nie można znaleźć stacji",
+    },
+    "side_brush_error": {
+        "en": "Check whether the side brushes are tangled or blocked",
+        "pl": "Sprawdź, czy szczotki boczne nie są zaplątane lub zablokowane",
     },
     THING_FAULT_UNKNOWN: {
         "en": "Unknown fault",
