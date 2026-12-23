@@ -71,9 +71,10 @@ SWEEP_TYPES: dict[str, int] = {
 }
 SWEEP_BY_TYPE = {value: name for name, value in SWEEP_TYPES.items()}
 
-# robot_status.status values seen in one capture, in the order they happened:
+# robot_status.status values seen in captures:
 # 9 docked idle, 4 cleaning, 3 paused, 2 task just cleared, 5 returning, 6 on
-# the station doing post-clean work, then back toward idle.
+# the station doing post-clean work, 12 emptying dust into the station, then
+# back toward idle.
 STATUS_ACTIVITY = {
     2: ACTIVITY_IDLE,
     3: ACTIVITY_PAUSED,
@@ -81,6 +82,7 @@ STATUS_ACTIVITY = {
     5: ACTIVITY_RETURNING,
     6: ACTIVITY_DOCKED,
     9: ACTIVITY_DOCKED,
+    12: ACTIVITY_DOCKED,
 }
 STATUS_TEXT = {
     2: "Idle",
@@ -89,6 +91,7 @@ STATUS_TEXT = {
     5: "Returning",
     6: "Working at station",
     9: "Docked",
+    12: "Emptying dust bin",
 }
 
 # Phrases for the vacuum ``status`` attribute (and the status sensor). Room
@@ -99,6 +102,7 @@ STATUS_PHRASES: dict[str, dict[str, str]] = {
         "idle": "Idle",
         "docked": "Docked",
         "working_at_station": "Working at station",
+        "emptying_dust": "Emptying dust bin",
         "cleaning": "Cleaning",
         "cleaning_rooms": "Cleaning: {rooms}",
         "paused": "Paused",
@@ -115,6 +119,7 @@ STATUS_PHRASES: dict[str, dict[str, str]] = {
         "idle": "Bezczynny",
         "docked": "W stacji",
         "working_at_station": "Praca w stacji",
+        "emptying_dust": "Opróżnianie kurzu do stacji",
         "cleaning": "Sprzątanie",
         "cleaning_rooms": "Sprzątanie: {rooms}",
         "paused": "Pauza",
@@ -126,6 +131,14 @@ STATUS_PHRASES: dict[str, dict[str, str]] = {
         "unknown": "Nieznany",
         "status": "Status {code}",
     },
+}
+
+_FIXED_STATUS_KEYS: dict[int, str] = {
+    2: "idle",
+    5: "returning",
+    6: "working_at_station",
+    9: "docked",
+    12: "emptying_dust",
 }
 
 _DAY_NAMES = ("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
@@ -712,14 +725,8 @@ def localized_status(state: ThingState, language: str | None = None) -> str:
         return phrases["cleaning_rooms"].format(rooms=rooms) if rooms else phrases["cleaning"]
     if code == 3:
         return phrases["paused_rooms"].format(rooms=rooms) if rooms else phrases["paused"]
-    if code == 5:
-        return phrases["returning"]
-    if code == 6:
-        return phrases["working_at_station"]
-    if code == 9:
-        return phrases["docked"]
-    if code == 2:
-        return phrases["idle"]
+    if code in _FIXED_STATUS_KEYS:
+        return phrases[_FIXED_STATUS_KEYS[code]]
     if code is None:
         return phrases["unknown"]
     return phrases["status"].format(code=code)

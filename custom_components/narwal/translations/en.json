@@ -86,6 +86,7 @@
               "idle": "Idle",
               "docked": "Docked",
               "working_at_station": "Working at station",
+              "emptying_dust": "Emptying dust bin",
               "cleaning": "Cleaning",
               "cleaning_rooms": "Cleaning: {rooms}",
               "paused": "Paused",

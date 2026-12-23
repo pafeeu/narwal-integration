@@ -188,6 +188,12 @@ def test_status_push_sequence_matches_the_capture() -> None:
     assert unnamed.activity == "docked"
     assert unnamed.status_text == "Working at station"
     assert localized_status(unnamed, "pl") == "Praca w stacji"
+    unnamed.robot_status["status"] = 12
+    unnamed.robot_status["robot_in_station"] = None
+    assert unnamed.activity == "docked"
+    assert unnamed.task_active is False
+    assert unnamed.status_text == "Emptying dust bin"
+    assert localized_status(unnamed, "pl") == "Opróżnianie kurzu do stacji"
     cleaning.rooms = cleaning.rooms  # map already loaded above
     assert localized_status(cleaning, "en") == "Cleaning: Wejście"
     assert localized_status(cleaning, "pl") == "Sprzątanie: Wejście"

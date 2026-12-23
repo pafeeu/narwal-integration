@@ -386,6 +386,37 @@ async def test_status_6_is_docked_and_current_room_is_a_name(hass: HomeAssistant
     assert hass.states.get(_entity(hass, "sensor", "current_room")).state == "unknown"
 
 
+async def test_status_12_is_docked_emptying_dust(hass: HomeAssistant, freo) -> None:
+    client = freo.coordinator.client
+    root = f"/{PRODUCT}/{DEVICE}/thing"
+    client._on_message(None, None, SimpleNamespace(
+        topic=f"{root}/property/down",
+        payload=json.dumps({
+            "method": "reported",
+            "messageId": "empty",
+            "property": {
+                "robot_status": {
+                    "status": {"time": 1, "value": 12},
+                    "robot_in_station": {"time": 1, "value": True},
+                },
+            },
+        }).encode(),
+    ))
+    await hass.async_block_till_done()
+    vacuum = hass.states.get(_entity(hass, "vacuum", "vacuum"))
+    assert vacuum.state == VacuumActivity.DOCKED
+    assert vacuum.attributes["status"] == "Emptying dust bin"
+    status_sensor = hass.states.get(_entity(hass, "sensor", "status"))
+    assert status_sensor.state == "Emptying dust bin"
+    assert status_sensor.attributes["status_code"] == 12
+
+    hass.config.language = "pl"
+    freo.coordinator.async_set_updated_data(client.state)
+    await hass.async_block_till_done()
+    assert hass.states.get(_entity(hass, "vacuum", "vacuum")).attributes["status"] == "Opróżnianie kurzu do stacji"
+    assert hass.states.get(_entity(hass, "sensor", "status")).state == "Opróżnianie kurzu do stacji"
+
+
 async def test_one_time_schedule_reuses_a_disabled_entry(hass: HomeAssistant, freo) -> None:
     from zoneinfo import ZoneInfo
 

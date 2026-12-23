@@ -47,6 +47,7 @@
               "idle": "Bezczynny",
               "docked": "W stacji",
               "working_at_station": "Praca w stacji",
+              "emptying_dust": "Opróżnianie kurzu do stacji",
               "cleaning": "Sprzątanie",
               "cleaning_rooms": "Sprzątanie: {rooms}",
               "paused": "Pauza",
